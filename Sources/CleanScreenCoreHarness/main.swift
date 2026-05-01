@@ -170,6 +170,24 @@ func testMenuStateShowsPermissionNeededWhenUntrusted() throws {
     try expect(state.startCleaningItem.isEnabled, "permission item should remain clickable")
 }
 
+func testDockReopenShowsMainWindowWhenNoWindowsAreVisible() throws {
+    let policy = DockReopenPolicy()
+
+    try expect(
+        policy.action(hasVisibleWindows: false) == .showMainWindow,
+        "Dock reopen should show the main window after the user closes it"
+    )
+}
+
+func testDockReopenLetsSystemHandleWhenWindowIsVisible() throws {
+    let policy = DockReopenPolicy()
+
+    try expect(
+        policy.action(hasVisibleWindows: true) == .letSystemHandle,
+        "Dock reopen should not create extra work when a window is already visible"
+    )
+}
+
 func testPermissionRecoveryDoesNothingBeforeOpeningSettings() throws {
     let recovery = AccessibilityPermissionRecovery(relaunchAttemptThreshold: 3)
 
@@ -238,6 +256,8 @@ let tests: [(String, () throws -> Void)] = [
     ("testMenuStateShowsStartCleaningWhenIdleAndTrusted", testMenuStateShowsStartCleaningWhenIdleAndTrusted),
     ("testMenuStateDisablesStartCleaningWhileActive", testMenuStateDisablesStartCleaningWhileActive),
     ("testMenuStateShowsPermissionNeededWhenUntrusted", testMenuStateShowsPermissionNeededWhenUntrusted),
+    ("testDockReopenShowsMainWindowWhenNoWindowsAreVisible", testDockReopenShowsMainWindowWhenNoWindowsAreVisible),
+    ("testDockReopenLetsSystemHandleWhenWindowIsVisible", testDockReopenLetsSystemHandleWhenWindowIsVisible),
     ("testPermissionRecoveryDoesNothingBeforeOpeningSettings", testPermissionRecoveryDoesNothingBeforeOpeningSettings),
     ("testPermissionRecoveryFinishesWhenPermissionBecomesTrusted", testPermissionRecoveryFinishesWhenPermissionBecomesTrusted),
     ("testPermissionRecoveryWaitsBeforeRelaunchThreshold", testPermissionRecoveryWaitsBeforeRelaunchThreshold),

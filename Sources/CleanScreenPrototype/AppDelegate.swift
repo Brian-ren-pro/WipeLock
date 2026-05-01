@@ -6,6 +6,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var cleaningModeController: CleaningModeController?
     private var menuBarController: MenuBarController?
     private var mainWindowController: MainWindowController?
+    private let dockReopenPolicy = DockReopenPolicy()
     private let permissionRecovery = AccessibilityPermissionRecovery()
     private var didOpenAccessibilitySettings = false
     private var permissionRefreshAttempts = 0
@@ -58,6 +59,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         if didOpenAccessibilitySettings {
             startPermissionRecoveryTimer()
+        }
+    }
+
+    func applicationShouldHandleReopen(
+        _ sender: NSApplication,
+        hasVisibleWindows flag: Bool
+    ) -> Bool {
+        switch dockReopenPolicy.action(hasVisibleWindows: flag) {
+        case .letSystemHandle:
+            return true
+        case .showMainWindow:
+            mainWindowController?.show()
+            return false
         }
     }
 
