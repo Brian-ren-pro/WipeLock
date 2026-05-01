@@ -1,15 +1,15 @@
-# CleanScreen
+# WipeLock
 
-Native macOS menu bar prototype for a cleaning mode that turns the screen black, blocks keyboard input, and unlocks only after a five-second pointer hold on the centered ring.
+Native macOS utility for cleaning your screen and keyboard without accidental input. WipeLock turns the screen black, blocks keyboard input, and unlocks only after a five-second pointer hold on the centered ring.
 
 ## Current Stage
 
-This is stage B in progress: the validated cleaning engine now runs from a menu bar app entry. It is still launched through Swift Package Manager, not packaged as a signed `.app` bundle yet.
+This is an early downloadable build. It produces a native `WipeLock.app` and `WipeLock.dmg`, but it is not signed or notarized with an Apple Developer ID yet.
 
-The prototype includes:
+WipeLock includes:
 
-- Menu bar status item labeled `Clean`.
-- Menu items for Start Cleaning, About, and Quit.
+- A polished native main window.
+- Menu bar shortcut entry.
 - Full-screen black overlay on the main display.
 - Centered white circular unlock ring.
 - Five-second hold progress on the ring.
@@ -31,7 +31,7 @@ This project does not use network access or collect keyboard contents.
 Run the executable test harness:
 
 ```bash
-swift run CleanScreenCoreHarness
+swift run WipeLockCoreHarness
 ```
 
 Expected result: all core harness tests pass.
@@ -44,13 +44,24 @@ swift build
 
 Expected result: the package builds without warnings or errors.
 
-## Run Menu Bar App
+## Build App And DMG
 
 ```bash
-swift run CleanScreenPrototype
+scripts/build-dmg.sh
 ```
 
-The app stays in the menu bar as `Clean`. Open the menu and choose `Start Cleaning`.
+Expected result:
+
+- `build/WipeLock.app`
+- `build/WipeLock.dmg`
+
+## Run During Development
+
+```bash
+swift run WipeLockPrototype
+```
+
+The app opens a native WipeLock window and also keeps a menu bar shortcut. Click `Start Cleaning` to enter cleaning mode.
 
 If Accessibility permission is missing, macOS should prompt for access and the app shows a permission alert instead of entering cleaning mode. After granting permission in System Settings > Privacy & Security > Accessibility, choose `Start Cleaning` again.
 
@@ -61,8 +72,8 @@ Cleaning mode opens a full-screen black overlay with a white ring in the center.
 The prototype prints only aggregate diagnostics, never key contents:
 
 ```text
-CleanScreenPrototype: keyboard interceptor started
-CleanScreenPrototype: keyboard interceptor stopped; suppressed keyboard events: N
+WipeLock: keyboard interceptor started
+WipeLock: keyboard interceptor stopped; suppressed keyboard events: N
 ```
 
 If `N` is greater than zero after pressing keys during cleaning mode, keyboard events were intercepted.
@@ -73,6 +84,10 @@ The prototype has a 120-second automatic timeout. If the unlock interaction fail
 
 During normal use, do not depend on keyboard shortcuts to unlock. The intended unlock path is the pointer hold on the center ring.
 
-## Next Stage
+## Unsigned Build Notice
 
-The next packaging step is to create a proper `.app` bundle with an app icon, bundle identifier, Info.plist metadata, and a friendlier first-run permission screen.
+This early GitHub build is not notarized. macOS may show "cannot verify developer" on first launch. To open it, right-click `WipeLock.app`, choose Open, then confirm.
+
+## Release Notes
+
+Draft release notes live in `docs/github-release-notes-v0.1.0.md`.

@@ -3,35 +3,38 @@
 import PackageDescription
 
 let package = Package(
-    name: "CleanScreen",
+    name: "WipeLock",
     platforms: [
         .macOS(.v13)
     ],
     products: [
         .library(
-            name: "CleanScreenCore",
-            targets: ["CleanScreenCore"]
+            name: "WipeLockCore",
+            targets: ["WipeLockCore"]
         ),
         .executable(
-            name: "CleanScreenPrototype",
-            targets: ["CleanScreenPrototype"]
+            name: "WipeLockPrototype",
+            targets: ["WipeLockPrototype"]
         ),
         .executable(
-            name: "CleanScreenCoreHarness",
-            targets: ["CleanScreenCoreHarness"]
+            name: "WipeLockCoreHarness",
+            targets: ["WipeLockCoreHarness"]
         )
     ],
     targets: [
         .target(
-            name: "CleanScreenCore"
+            name: "WipeLockCore",
+            path: "Sources/CleanScreenCore"
         ),
         .executableTarget(
-            name: "CleanScreenPrototype",
-            dependencies: ["CleanScreenCore"]
+            name: "WipeLockPrototype",
+            dependencies: ["WipeLockCore"],
+            path: "Sources/CleanScreenPrototype"
         ),
         .executableTarget(
-            name: "CleanScreenCoreHarness",
-            dependencies: ["CleanScreenCore"]
+            name: "WipeLockCoreHarness",
+            dependencies: ["WipeLockCore"],
+            path: "Sources/CleanScreenCoreHarness"
         )
     ]
 )

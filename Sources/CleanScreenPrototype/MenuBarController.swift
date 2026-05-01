@@ -1,16 +1,25 @@
 import AppKit
-import CleanScreenCore
+import WipeLockCore
 
 @MainActor
 final class MenuBarController: NSObject {
     private let statusItem: NSStatusItem
     private let cleaningModeController: CleaningModeController
+    private let onStartCleaning: () -> Void
+    private let onShowWindow: () -> Void
+    private let showWindowItem = NSMenuItem()
     private let startCleaningItem = NSMenuItem()
     private let aboutItem = NSMenuItem()
     private let quitItem = NSMenuItem()
 
-    init(cleaningModeController: CleaningModeController) {
+    init(
+        cleaningModeController: CleaningModeController,
+        onStartCleaning: @escaping () -> Void,
+        onShowWindow: @escaping () -> Void
+    ) {
         self.cleaningModeController = cleaningModeController
+        self.onStartCleaning = onStartCleaning
+        self.onShowWindow = onShowWindow
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
 
         super.init()
@@ -31,12 +40,19 @@ final class MenuBarController: NSObject {
     }
 
     private func configureStatusItem() {
-        statusItem.button?.title = "Clean"
-        statusItem.button?.toolTip = "Clean screen mode"
+        statusItem.button?.title = "WipeLock"
+        statusItem.button?.toolTip = "WipeLock cleaning mode"
     }
 
     private func configureMenu() {
         let menu = NSMenu()
+
+        showWindowItem.title = "Open WipeLock"
+        showWindowItem.target = self
+        showWindowItem.action = #selector(showWindow)
+        menu.addItem(showWindowItem)
+
+        menu.addItem(.separator())
 
         startCleaningItem.target = self
         startCleaningItem.action = #selector(startCleaning)
@@ -44,7 +60,7 @@ final class MenuBarController: NSObject {
 
         menu.addItem(.separator())
 
-        aboutItem.title = "About CleanScreen"
+        aboutItem.title = "About WipeLock"
         aboutItem.target = self
         aboutItem.action = #selector(showAbout)
         menu.addItem(aboutItem)
@@ -58,25 +74,17 @@ final class MenuBarController: NSObject {
         statusItem.menu = menu
     }
 
-    @objc private func startCleaning() {
-        if !KeyboardInterceptor.isAccessibilityTrusted(prompt: true) {
-            showPermissionAlert()
-            refreshMenu()
-            return
-        }
+    @objc private func showWindow() {
+        onShowWindow()
+    }
 
-        do {
-            try cleaningModeController.startCleaning()
-            refreshMenu()
-        } catch {
-            showStartupFailureAlert(error)
-            refreshMenu()
-        }
+    @objc private func startCleaning() {
+        onStartCleaning()
     }
 
     @objc private func showAbout() {
         let alert = NSAlert()
-        alert.messageText = "CleanScreen"
+        alert.messageText = "WipeLock"
         alert.informativeText = "Black-screen cleaning mode with keyboard lock and five-second ring unlock."
         alert.addButton(withTitle: "OK")
         alert.runModal()
@@ -87,21 +95,4 @@ final class MenuBarController: NSObject {
         NSApp.terminate(nil)
     }
 
-    private func showPermissionAlert() {
-        let alert = NSAlert()
-        alert.messageText = "Accessibility Permission Required"
-        alert.informativeText = """
-        CleanScreen needs Accessibility access to block keyboard input during cleaning mode.
-
-        Open System Settings > Privacy & Security > Accessibility, allow this app, then choose Start Cleaning again.
-        """
-        alert.addButton(withTitle: "OK")
-        alert.runModal()
-    }
-
-    private func showStartupFailureAlert(_ error: Error) {
-        let alert = NSAlert(error: error)
-        alert.messageText = "Could Not Start Cleaning Mode"
-        alert.runModal()
-    }
 }

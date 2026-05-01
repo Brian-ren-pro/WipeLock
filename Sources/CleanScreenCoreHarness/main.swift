@@ -1,4 +1,4 @@
-import CleanScreenCore
+import WipeLockCore
 import Foundation
 
 struct HarnessFailure: Error, CustomStringConvertible {

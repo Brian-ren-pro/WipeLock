@@ -1,5 +1,5 @@
 import ApplicationServices
-import CleanScreenCore
+import WipeLockCore
 import CoreGraphics
 import Foundation
 
@@ -72,12 +72,12 @@ final class KeyboardInterceptor {
         CFRunLoopAddSource(CFRunLoopGetMain(), runLoopSource, .commonModes)
         CGEvent.tapEnable(tap: eventTap, enable: true)
         suppressedEventCount = 0
-        print("CleanScreenPrototype: keyboard interceptor started")
+        print("WipeLock: keyboard interceptor started")
     }
 
     func stop() {
         if eventTap != nil {
-            print("CleanScreenPrototype: keyboard interceptor stopped; suppressed keyboard events: \(suppressedEventCount)")
+            print("WipeLock: keyboard interceptor stopped; suppressed keyboard events: \(suppressedEventCount)")
         }
 
         if let runLoopSource {
