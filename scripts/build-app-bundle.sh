@@ -5,15 +5,17 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APP_DIR="$ROOT_DIR/build/WipeLock.app"
 CONTENTS_DIR="$APP_DIR/Contents"
 MACOS_DIR="$CONTENTS_DIR/MacOS"
+RESOURCES_DIR="$CONTENTS_DIR/Resources"
 
 cd "$ROOT_DIR"
 swift build
 
 rm -rf "$APP_DIR"
-mkdir -p "$MACOS_DIR"
+mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
 
 cp "$ROOT_DIR/.build/debug/WipeLockPrototype" "$MACOS_DIR/WipeLock"
 chmod +x "$MACOS_DIR/WipeLock"
+cp "$ROOT_DIR/Assets/WipeLock.icns" "$RESOURCES_DIR/WipeLock.icns"
 
 cat > "$CONTENTS_DIR/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -21,8 +23,10 @@ cat > "$CONTENTS_DIR/Info.plist" <<'PLIST'
 <plist version="1.0">
 <dict>
     <key>CFBundleDevelopmentRegion</key>
-    <string>en</string>
+    <string>zh_CN</string>
     <key>CFBundleExecutable</key>
+    <string>WipeLock</string>
+    <key>CFBundleIconFile</key>
     <string>WipeLock</string>
     <key>CFBundleIdentifier</key>
     <string>local.wipelock.prototype</string>
@@ -38,12 +42,13 @@ cat > "$CONTENTS_DIR/Info.plist" <<'PLIST'
     <string>1</string>
     <key>LSMinimumSystemVersion</key>
     <string>13.0</string>
-    <key>LSUIElement</key>
-    <true/>
     <key>NSHumanReadableCopyright</key>
-    <string>Local prototype</string>
+    <string>本地原型</string>
 </dict>
 </plist>
 PLIST
+
+codesign --force --sign "${CODESIGN_IDENTITY:--}" "$APP_DIR"
+codesign --verify --deep --strict "$APP_DIR"
 
 echo "Built $APP_DIR"

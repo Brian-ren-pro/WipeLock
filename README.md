@@ -1,93 +1,99 @@
 # WipeLock
 
-Native macOS utility for cleaning your screen and keyboard without accidental input. WipeLock turns the screen black, blocks keyboard input, and unlocks only after a five-second pointer hold on the centered ring.
+WipeLock 是一个用于清洁 Mac 屏幕和键盘的极简工具。它会在清洁模式中让屏幕保持黑色、拦截键盘输入，并且只允许通过长按中央圆环五秒来解锁。
 
-## Current Stage
+## 当前状态
 
-This is an early downloadable build. It produces a native `WipeLock.app` and `WipeLock.dmg`, but it is not signed or notarized with an Apple Developer ID yet.
+这是一个早期可下载版本，可以生成原生 `WipeLock.app` 和 `WipeLock.dmg`。构建脚本会对 app 签名，方便 macOS 正确识别辅助功能授权；当前版本还没有 Apple Developer ID 签名和公证。
 
-WipeLock includes:
+WipeLock 包含：
 
-- A polished native main window.
-- Menu bar shortcut entry.
-- Full-screen black overlay on the main display.
-- Centered white circular unlock ring.
-- Five-second hold progress on the ring.
-- Green ring completion state before exit.
-- Keyboard interception through a Quartz event tap.
-- Accessibility permission check before entering cleaning mode.
-- 120-second safety timeout for development.
+- 极简中文主界面。
+- 菜单栏快捷入口。
+- 主显示器全屏黑色清洁层。
+- 中央白色细线解锁圆环。
+- 五秒长按进度反馈。
+- 完成后圆环变绿并退出清洁模式。
+- 通过 Quartz event tap 拦截键盘输入。
+- 进入清洁模式前检查辅助功能权限。
+- 开发版本 120 秒安全超时。
 
-## Requirements
+## 环境要求
 
 - macOS
-- Swift Package Manager through Apple Command Line Tools
-- Accessibility permission for the built prototype binary when testing keyboard interception
+- Apple Command Line Tools 中的 Swift Package Manager
+- 测试键盘拦截时需要授予辅助功能权限
 
-This project does not use network access or collect keyboard contents.
+WipeLock 不联网，不上传数据，不记录按键内容。
 
-## Verify Core Logic
-
-Run the executable test harness:
+## 验证核心逻辑
 
 ```bash
 swift run WipeLockCoreHarness
 ```
 
-Expected result: all core harness tests pass.
+预期：全部核心 harness 测试通过。
 
-## Build
+## 构建
 
 ```bash
 swift build
 ```
 
-Expected result: the package builds without warnings or errors.
+预期：构建通过且没有错误。
 
-## Build App And DMG
+## 构建 App 和 DMG
 
 ```bash
 scripts/build-dmg.sh
 ```
 
-Expected result:
+预期生成：
 
 - `build/WipeLock.app`
 - `build/WipeLock.dmg`
 
-## Run During Development
+如果本机有 Developer ID 或其他代码签名证书，可以这样构建：
+
+```bash
+CODESIGN_IDENTITY="Developer ID Application: Your Name" scripts/build-dmg.sh
+```
+
+如果没有证书，脚本会使用本地 ad-hoc 签名。ad-hoc 签名适合本地测试，但每次重新构建都可能需要重新授予辅助功能权限。
+
+## 开发运行
 
 ```bash
 swift run WipeLockPrototype
 ```
 
-The app opens a native WipeLock window and also keeps a menu bar shortcut. Click `Start Cleaning` to enter cleaning mode.
+App 会打开 WipeLock 主窗口，并保留菜单栏快捷入口。点击中心圆环进入清洁模式。
 
-If Accessibility permission is missing, macOS should prompt for access and the app shows a permission alert instead of entering cleaning mode. After granting permission in System Settings > Privacy & Security > Accessibility, choose `Start Cleaning` again.
+如果缺少辅助功能权限，WipeLock 只显示自己的中文提示，不再触发重复的 macOS 原生授权提醒。授权后回到 WipeLock，界面会刷新权限状态；如果仍未刷新，可以退出并重新打开 App。
 
-Cleaning mode opens a full-screen black overlay with a white ring in the center. Press and hold the ring for five seconds; the ring fills as progress, turns green, then exits back to the menu bar app.
+如果反复构建开发版本后系统设置里显示已授权、App 内仍显示未授权，请在辅助功能列表中移除旧的 WipeLock 条目，再重新添加最新构建的 `WipeLock.app`。
 
-## Keyboard Interception Diagnostics
+## 键盘拦截诊断
 
-The prototype prints only aggregate diagnostics, never key contents:
+WipeLock 只输出聚合诊断，不记录按键内容：
 
 ```text
 WipeLock: keyboard interceptor started
 WipeLock: keyboard interceptor stopped; suppressed keyboard events: N
 ```
 
-If `N` is greater than zero after pressing keys during cleaning mode, keyboard events were intercepted.
+如果清洁模式中按过键盘且退出后 `N` 大于 0，说明键盘事件已被拦截。
 
-## Safety
+## 安全
 
-The prototype has a 120-second automatic timeout. If the unlock interaction fails during development, wait for the timeout and the app will exit.
+开发版本有 120 秒自动退出。如果解锁交互异常，等待超时即可退出。
 
-During normal use, do not depend on keyboard shortcuts to unlock. The intended unlock path is the pointer hold on the center ring.
+正常使用时不要依赖键盘快捷键解锁；唯一设计解锁方式是长按中央圆环。
 
-## Unsigned Build Notice
+## 未公证版本提示
 
-This early GitHub build is not notarized. macOS may show "cannot verify developer" on first launch. To open it, right-click `WipeLock.app`, choose Open, then confirm.
+早期 GitHub 版本尚未公证。macOS 首次启动时可能提示“无法验证开发者”。请右键点击 `WipeLock.app`，选择“打开”，然后确认。
 
-## Release Notes
+## Release 文案
 
-Draft release notes live in `docs/github-release-notes-v0.1.0.md`.
+GitHub Release 草稿在 `docs/github-release-notes-v0.1.0.md`。

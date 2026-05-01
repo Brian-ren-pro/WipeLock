@@ -20,7 +20,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 self?.startCleaning()
             },
             onGrantAccess: {
-                _ = KeyboardInterceptor.isAccessibilityTrusted(prompt: true)
                 Self.openAccessibilitySettings()
             }
         )
@@ -48,12 +47,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         cleaningModeController?.stopCleaning()
     }
 
+    func applicationDidBecomeActive(_ notification: Notification) {
+        refreshSurfaces()
+    }
+
     private func startCleaning() {
         guard let cleaningModeController else {
             return
         }
 
-        if !KeyboardInterceptor.isAccessibilityTrusted(prompt: true) {
+        if !KeyboardInterceptor.isAccessibilityTrusted(prompt: false) {
             showPermissionAlert()
             refreshSurfaces()
             return
@@ -80,6 +83,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         WipeLock 需要辅助功能权限，才能在清洁模式中拦截键盘输入。
 
         请在“系统设置 > 隐私与安全性 > 辅助功能”中允许 WipeLock，然后重新开始清洁。
+
+        如果系统设置中已经开启但仍看到此提示，请移除旧的 WipeLock 条目，再重新添加当前 App。
         """
         alert.addButton(withTitle: "打开设置")
         alert.addButton(withTitle: "稍后")

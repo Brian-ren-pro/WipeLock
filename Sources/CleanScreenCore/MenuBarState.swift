@@ -19,16 +19,16 @@ public struct MenuBarState: Equatable {
 
     public var startCleaningItem: MenuBarMenuItemState {
         if isCleaningActive {
-            return MenuBarMenuItemState(title: "Cleaning...", isEnabled: false)
+            return MenuBarMenuItemState(title: "清洁模式已启动", isEnabled: false)
         }
 
         if !isAccessibilityTrusted {
             return MenuBarMenuItemState(
-                title: "Grant Accessibility Permission...",
+                title: "授予辅助功能权限...",
                 isEnabled: true
             )
         }
 
-        return MenuBarMenuItemState(title: "Start Cleaning", isEnabled: true)
+        return MenuBarMenuItemState(title: "开始清洁", isEnabled: true)
     }
 }

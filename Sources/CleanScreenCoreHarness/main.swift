@@ -133,8 +133,8 @@ func testMenuStateShowsStartCleaningWhenIdleAndTrusted() throws {
 
     try expectEqual(
         state.startCleaningItem.title,
-        "Start Cleaning",
-        "trusted idle state should show Start Cleaning"
+        "开始清洁",
+        "trusted idle state should show localized start cleaning"
     )
     try expect(state.startCleaningItem.isEnabled, "trusted idle state should enable Start Cleaning")
 }
@@ -144,8 +144,8 @@ func testMenuStateDisablesStartCleaningWhileActive() throws {
 
     try expectEqual(
         state.startCleaningItem.title,
-        "Cleaning...",
-        "active state should show Cleaning..."
+        "清洁模式已启动",
+        "active state should show localized cleaning state"
     )
     try expect(!state.startCleaningItem.isEnabled, "active state should disable Start Cleaning")
 }
@@ -155,7 +155,7 @@ func testMenuStateShowsPermissionNeededWhenUntrusted() throws {
 
     try expectEqual(
         state.startCleaningItem.title,
-        "Grant Accessibility Permission...",
+        "授予辅助功能权限...",
         "untrusted state should guide the user to grant permission"
     )
     try expect(state.startCleaningItem.isEnabled, "permission item should remain clickable")

@@ -1,36 +1,38 @@
 # WipeLock v0.1.0
 
-WipeLock is a small macOS utility for cleaning your screen and keyboard without accidental input.
+WipeLock 是一个用于清洁 Mac 屏幕和键盘的极简工具。
 
-## What It Does
+## 功能
 
-- Opens a polished native Mac app window.
-- Starts a black-screen cleaning mode.
-- Blocks keyboard input while cleaning mode is active.
-- Leaves pointer input available for the center unlock ring.
-- Unlocks only after a five-second hold on the ring.
+- 打开一个原生、极简的 Mac 主界面。
+- 点击中心圆环进入黑屏清洁模式。
+- 清洁模式中拦截键盘输入。
+- 触控板和鼠标仍可用于长按中央圆环解锁。
+- 长按圆环五秒后恢复屏幕和键盘。
 
-## Install
+## 安装
 
-1. Download `WipeLock.dmg`.
-2. Open the DMG.
-3. Drag `WipeLock.app` into Applications.
-4. Launch WipeLock.
+1. 下载 `WipeLock.dmg`。
+2. 打开 DMG。
+3. 将 `WipeLock.app` 拖入 Applications。
+4. 启动 WipeLock。
 
-## First Open Notice
+## 首次打开
 
-This early build is not signed or notarized with an Apple Developer ID. macOS may say it cannot verify the developer.
+这个早期版本做了本地签名，但还没有 Apple Developer ID 签名和公证。macOS 可能提示“无法验证开发者”。
 
-To open it:
+首次打开方式：
 
-1. Right-click `WipeLock.app`.
-2. Choose Open.
-3. Confirm Open again if macOS asks.
+1. 右键点击 `WipeLock.app`。
+2. 选择“打开”。
+3. 如果 macOS 再次确认，继续选择“打开”。
 
-WipeLock also needs Accessibility permission so it can block keyboard input during cleaning mode:
+WipeLock 还需要辅助功能权限，才能在清洁模式中拦截键盘输入：
 
-System Settings > Privacy & Security > Accessibility > enable WipeLock.
+系统设置 > 隐私与安全性 > 辅助功能 > 允许 WipeLock。
 
-## Privacy
+如果升级测试版后系统设置里已开启但 App 仍提示未授权，请移除旧的 WipeLock 条目，再重新添加当前版本。
 
-WipeLock does not collect keyboard contents. It only blocks keyboard events while cleaning mode is active.
+## 隐私
+
+WipeLock 不联网，不上传数据，不记录按键内容。它只在清洁模式中拦截键盘事件。
