@@ -24,6 +24,14 @@ func expectEqual(
     }
 }
 
+func expectEqual(_ actual: String, _ expected: String, _ message: String) throws {
+    if actual != expected {
+        throw HarnessFailure(
+            description: "\(message). Expected \(expected), got \(actual)"
+        )
+    }
+}
+
 func testReportsFractionalProgressWhileHoldingInsideTarget() throws {
     var tracker = UnlockHoldTracker(requiredDuration: 5)
 
@@ -120,6 +128,39 @@ func testPointerCategoriesAreAllowedDuringCleaning() throws {
     )
 }
 
+func testMenuStateShowsStartCleaningWhenIdleAndTrusted() throws {
+    let state = MenuBarState(isCleaningActive: false, isAccessibilityTrusted: true)
+
+    try expectEqual(
+        state.startCleaningItem.title,
+        "Start Cleaning",
+        "trusted idle state should show Start Cleaning"
+    )
+    try expect(state.startCleaningItem.isEnabled, "trusted idle state should enable Start Cleaning")
+}
+
+func testMenuStateDisablesStartCleaningWhileActive() throws {
+    let state = MenuBarState(isCleaningActive: true, isAccessibilityTrusted: true)
+
+    try expectEqual(
+        state.startCleaningItem.title,
+        "Cleaning...",
+        "active state should show Cleaning..."
+    )
+    try expect(!state.startCleaningItem.isEnabled, "active state should disable Start Cleaning")
+}
+
+func testMenuStateShowsPermissionNeededWhenUntrusted() throws {
+    let state = MenuBarState(isCleaningActive: false, isAccessibilityTrusted: false)
+
+    try expectEqual(
+        state.startCleaningItem.title,
+        "Grant Accessibility Permission...",
+        "untrusted state should guide the user to grant permission"
+    )
+    try expect(state.startCleaningItem.isEnabled, "permission item should remain clickable")
+}
+
 let tests: [(String, () throws -> Void)] = [
     ("testReportsFractionalProgressWhileHoldingInsideTarget", testReportsFractionalProgressWhileHoldingInsideTarget),
     ("testCancelResetsProgress", testCancelResetsProgress),
@@ -127,7 +168,10 @@ let tests: [(String, () throws -> Void)] = [
     ("testProgressCapsAtOneAndCompletes", testProgressCapsAtOneAndCompletes),
     ("testRequiredDurationCompletesExactlyAtThreshold", testRequiredDurationCompletesExactlyAtThreshold),
     ("testKeyboardCategoriesAreSuppressedDuringCleaning", testKeyboardCategoriesAreSuppressedDuringCleaning),
-    ("testPointerCategoriesAreAllowedDuringCleaning", testPointerCategoriesAreAllowedDuringCleaning)
+    ("testPointerCategoriesAreAllowedDuringCleaning", testPointerCategoriesAreAllowedDuringCleaning),
+    ("testMenuStateShowsStartCleaningWhenIdleAndTrusted", testMenuStateShowsStartCleaningWhenIdleAndTrusted),
+    ("testMenuStateDisablesStartCleaningWhileActive", testMenuStateDisablesStartCleaningWhileActive),
+    ("testMenuStateShowsPermissionNeededWhenUntrusted", testMenuStateShowsPermissionNeededWhenUntrusted)
 ]
 
 var failures: [String] = []
