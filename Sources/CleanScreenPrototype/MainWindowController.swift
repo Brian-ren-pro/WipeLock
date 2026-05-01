@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import WipeLockCore
 
 @MainActor
 final class MainWindowController {
@@ -137,7 +138,10 @@ private struct StartCleanRing: View {
                     style: StrokeStyle(lineWidth: 2, lineCap: .round)
                 )
                 .rotationEffect(.degrees(isAnimating ? 270 : -90))
-                .animation(.linear(duration: 5).repeatForever(autoreverses: false), value: isAnimating)
+                .animation(
+                    .linear(duration: CleaningModeTiming.unlockHoldDuration).repeatForever(autoreverses: false),
+                    value: isAnimating
+                )
                 .padding(34)
 
             VStack(spacing: 2) {

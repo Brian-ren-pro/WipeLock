@@ -1,108 +1,96 @@
 # WipeLock
 
-WipeLock 是一个用于清洁 Mac 屏幕和键盘的极简工具。它会在清洁模式中让屏幕保持黑色、拦截键盘输入，并且只允许通过长按中央圆环五秒来解锁。
+WipeLock 是一个用于清洁 Mac 屏幕和键盘的极简工具。启动清洁模式后，屏幕会变黑，键盘输入会被临时拦截；清洁完成后，用触控板或鼠标长按中央圆环约 3 秒即可解锁。
 
-## 当前状态
+WipeLock 不联网、不上传数据、不记录按键内容。
 
-这是一个早期可下载版本，可以生成原生 `WipeLock.app` 和 `WipeLock.dmg`。构建脚本会对 app 签名，方便 macOS 正确识别辅助功能授权；当前版本还没有 Apple Developer ID 签名和公证。
+## 适合什么场景
 
-WipeLock 包含：
+- 擦拭 Mac 屏幕。
+- 清理键盘表面。
+- 避免清洁时误触按键、快捷键、媒体键或输入内容。
 
-- 极简中文主界面。
-- 菜单栏快捷入口。
-- 主显示器全屏黑色清洁层。
-- 中央白色细线解锁圆环。
-- 五秒长按进度反馈。
-- 完成后圆环变绿并退出清洁模式。
-- 通过 Quartz event tap 拦截键盘输入。
-- 进入清洁模式前检查辅助功能权限。
-- 开发版本 120 秒安全超时。
+## 安装
 
-## 环境要求
+1. 下载 `WipeLock.dmg`。
+2. 打开 DMG。
+3. 将 `WipeLock.app` 拖入“应用程序”。
+4. 启动 WipeLock。
 
-- macOS
-- Apple Command Line Tools 中的 Swift Package Manager
-- 测试键盘拦截时需要授予辅助功能权限
+当前测试版尚未经过 Apple Developer ID 公证。首次打开时，macOS 可能提示无法验证开发者。可以右键点击 `WipeLock.app`，选择“打开”，再确认一次。
 
-WipeLock 不联网，不上传数据，不记录按键内容。
+## 首次授权
 
-## 验证核心逻辑
+WipeLock 需要“辅助功能”权限，才能在清洁模式中拦截键盘输入。
+
+1. 打开 WipeLock。
+2. 点击底部“辅助功能未授权，点击前往系统设置”。
+3. 在“系统设置 > 隐私与安全性 > 辅助功能”中允许 WipeLock。
+4. 回到 WipeLock。
+
+授权后，WipeLock 会自动刷新状态；如果 macOS 没有立刻把权限返回给当前进程，WipeLock 会自动重启一次来读取新授权。
+
+如果你安装了新的测试版后仍看到未授权提示，请在辅助功能列表中移除旧的 WipeLock 条目，再重新添加当前版本。
+
+## 使用方法
+
+1. 打开 WipeLock。
+2. 点击中央圆环里的“开始”。
+3. 屏幕进入黑色清洁层，键盘输入被拦截。
+4. 清洁完成后，长按屏幕中央的白色圆环约 3 秒。
+5. 圆环变绿后，WipeLock 会退出清洁模式并恢复正常屏幕。
+
+清洁模式中，触控板和鼠标仍然可用；设计上唯一的解锁方式是长按中央圆环。
+
+## 工作机制
+
+- 屏幕保护：WipeLock 创建一个全屏黑色覆盖层，降低清洁时的视觉干扰。
+- 键盘锁定：WipeLock 使用 macOS Quartz event tap 拦截键盘事件。
+- 指针保留：鼠标和触控板事件不会被拦截，用于移动指针和长按解锁圆环。
+- 解锁确认：长按圆环约 3 秒才会退出，避免擦拭时误触解锁。
+- 权限识别：开发构建使用稳定的本地签名身份，减少每次重新构建后辅助功能授权失效的问题。
+
+## 安全保护
+
+WipeLock 不能承诺“绝对安全”。如果 macOS、硬件或其他系统组件本身卡死，任何普通 App 都无法保证一定能恢复。但 WipeLock 目前有几层冗余：
+
+- 不拦截触控板和鼠标，始终保留圆环解锁路径。
+- 清洁模式有 120 秒自动退出超时。
+- 如果 WipeLock 进程退出或崩溃，键盘拦截会随进程结束而释放。
+- 可以在“系统设置 > 隐私与安全性 > 辅助功能”中随时关闭 WipeLock 权限。
+
+如果遇到系统级卡死，请使用 macOS 自身的强制退出、锁屏、电源键或重启流程。
+
+## 隐私
+
+WipeLock 只判断键盘事件类型是否需要拦截，不读取、不保存、不上传按键内容。应用不需要网络连接。
+
+## 开发与构建
+
+运行核心测试：
 
 ```bash
 swift run WipeLockCoreHarness
 ```
 
-预期：全部核心 harness 测试通过。
-
-## 构建
-
-```bash
-swift build
-```
-
-预期：构建通过且没有错误。
-
-## 构建 App 和 DMG
-
-```bash
-scripts/build-dmg.sh
-```
-
-预期生成：
-
-- `build/WipeLock.app`
-- `build/WipeLock.dmg`
-
-如果本机有 Developer ID 或其他代码签名证书，可以这样构建：
-
-```bash
-CODESIGN_IDENTITY="Developer ID Application: Your Name" scripts/build-dmg.sh
-```
-
-开发机可以先创建一个稳定的本地签名身份：
+构建 App 和 DMG：
 
 ```bash
 scripts/ensure-local-codesign-identity.sh
 scripts/build-dmg.sh
 ```
 
-如果找到 `WipeLock Local Code Signing`，构建脚本会默认使用它。这样每次重新构建后签名身份保持稳定，辅助功能权限不会因为二进制 hash 改变而失效。
+生成文件：
 
-如果没有任何证书，脚本会退回本地 ad-hoc 签名。ad-hoc 签名只适合临时测试，每次重新构建都可能需要重新授予辅助功能权限。
+- `build/WipeLock.app`
+- `build/WipeLock.dmg`
 
-## 开发运行
+如果有 Developer ID 证书，可以用正式证书构建：
 
 ```bash
-swift run WipeLockPrototype
+CODESIGN_IDENTITY="Developer ID Application: Your Name" scripts/build-dmg.sh
 ```
 
-App 会打开 WipeLock 主窗口，并保留菜单栏快捷入口。点击中心圆环进入清洁模式。
+## 发布状态
 
-如果缺少辅助功能权限，WipeLock 只显示自己的中文提示，不再触发重复的 macOS 原生授权提醒。授权后回到 WipeLock，界面会自动刷新权限状态；如果 macOS 仍没有把新权限返回给当前进程，WipeLock 会自动重启一次来读取新授权。
-
-如果反复构建开发版本后系统设置里显示已授权、App 内仍显示未授权，请在辅助功能列表中移除旧的 WipeLock 条目，再重新添加最新构建的 `WipeLock.app`。
-
-## 键盘拦截诊断
-
-WipeLock 只输出聚合诊断，不记录按键内容：
-
-```text
-WipeLock: keyboard interceptor started
-WipeLock: keyboard interceptor stopped; suppressed keyboard events: N
-```
-
-如果清洁模式中按过键盘且退出后 `N` 大于 0，说明键盘事件已被拦截。
-
-## 安全
-
-开发版本有 120 秒自动退出。如果解锁交互异常，等待超时即可退出。
-
-正常使用时不要依赖键盘快捷键解锁；唯一设计解锁方式是长按中央圆环。
-
-## 未公证版本提示
-
-早期 GitHub 版本尚未公证。macOS 首次启动时可能提示“无法验证开发者”。请右键点击 `WipeLock.app`，选择“打开”，然后确认。
-
-## Release 文案
-
-GitHub Release 草稿在 `docs/github-release-notes-v0.1.0.md`。
+当前版本可以作为 GitHub 测试版发布，建议标注为 `v0.1.0-beta`。正式面向大众发布前，建议完成 Apple Developer ID 签名和公证，否则用户首次打开会遇到更明显的 macOS 安全提示。

@@ -7,7 +7,7 @@ final class UnlockRingView: NSView {
     private let ringRadius: CGFloat = 32
     private let ringLineWidth: CGFloat = 2
     private let hitPadding: CGFloat = 18
-    private var tracker = UnlockHoldTracker(requiredDuration: 5)
+    private var tracker = UnlockHoldTracker(requiredDuration: CleaningModeTiming.unlockHoldDuration)
     private var progress: Double = 0
     private var isHolding = false
     private var didComplete = false

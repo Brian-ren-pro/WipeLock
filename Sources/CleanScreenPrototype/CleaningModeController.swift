@@ -1,4 +1,5 @@
 import AppKit
+import WipeLockCore
 
 @MainActor
 final class CleaningModeController {
@@ -16,7 +17,7 @@ final class CleaningModeController {
 
     init(
         keyboardInterceptor: KeyboardInterceptor = KeyboardInterceptor(),
-        safetyTimeout: TimeInterval = 120,
+        safetyTimeout: TimeInterval = CleaningModeTiming.safetyTimeout,
         onStateChanged: (() -> Void)? = nil,
         onFinished: @escaping () -> Void
     ) {

@@ -94,6 +94,15 @@ func testRequiredDurationCompletesExactlyAtThreshold() throws {
     try expect(snapshot.isComplete, "hold should complete at threshold")
 }
 
+func testDefaultUnlockHoldDurationIsThreeSeconds() throws {
+    try expectEqual(
+        CleaningModeTiming.unlockHoldDuration,
+        3,
+        accuracy: 0.0001,
+        "default unlock hold duration should be three seconds"
+    )
+}
+
 func testKeyboardCategoriesAreSuppressedDuringCleaning() throws {
     try expect(
         KeyboardEventPolicy.shouldSuppress(.keyDown),
@@ -223,6 +232,7 @@ let tests: [(String, () throws -> Void)] = [
     ("testUpdateOutsideTargetResetsHold", testUpdateOutsideTargetResetsHold),
     ("testProgressCapsAtOneAndCompletes", testProgressCapsAtOneAndCompletes),
     ("testRequiredDurationCompletesExactlyAtThreshold", testRequiredDurationCompletesExactlyAtThreshold),
+    ("testDefaultUnlockHoldDurationIsThreeSeconds", testDefaultUnlockHoldDurationIsThreeSeconds),
     ("testKeyboardCategoriesAreSuppressedDuringCleaning", testKeyboardCategoriesAreSuppressedDuringCleaning),
     ("testPointerCategoriesAreAllowedDuringCleaning", testPointerCategoriesAreAllowedDuringCleaning),
     ("testMenuStateShowsStartCleaningWhenIdleAndTrusted", testMenuStateShowsStartCleaningWhenIdleAndTrusted),
