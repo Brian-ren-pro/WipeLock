@@ -8,15 +8,26 @@ final class CleaningModeController {
     private var overlayWindowController: OverlayWindowController?
     private var safetyTimer: Timer?
     private var isCleaning = false
+    private var onStateChanged: (() -> Void)?
+
+    var isCleaningActive: Bool {
+        isCleaning
+    }
 
     init(
         keyboardInterceptor: KeyboardInterceptor = KeyboardInterceptor(),
         safetyTimeout: TimeInterval = 120,
+        onStateChanged: (() -> Void)? = nil,
         onFinished: @escaping () -> Void
     ) {
         self.keyboardInterceptor = keyboardInterceptor
         self.safetyTimeout = safetyTimeout
+        self.onStateChanged = onStateChanged
         self.onFinished = onFinished
+    }
+
+    func setOnStateChanged(_ onStateChanged: @escaping () -> Void) {
+        self.onStateChanged = onStateChanged
     }
 
     func startCleaning() throws {
@@ -39,6 +50,7 @@ final class CleaningModeController {
         isCleaning = true
         overlayWindowController.show()
         startSafetyTimer()
+        onStateChanged?()
     }
 
     func stopCleaning() {
@@ -51,6 +63,7 @@ final class CleaningModeController {
         overlayWindowController?.close()
         overlayWindowController = nil
         isCleaning = false
+        onStateChanged?()
     }
 
     private func finishCleaning() {
