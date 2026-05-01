@@ -1,0 +1,113 @@
+import CleanScreenCore
+import Foundation
+
+struct HarnessFailure: Error, CustomStringConvertible {
+    let description: String
+}
+
+func expect(_ condition: @autoclosure () -> Bool, _ message: String) throws {
+    if !condition() {
+        throw HarnessFailure(description: message)
+    }
+}
+
+func expectEqual(
+    _ actual: Double,
+    _ expected: Double,
+    accuracy: Double,
+    _ message: String
+) throws {
+    if abs(actual - expected) > accuracy {
+        throw HarnessFailure(
+            description: "\(message). Expected \(expected), got \(actual)"
+        )
+    }
+}
+
+func testReportsFractionalProgressWhileHoldingInsideTarget() throws {
+    var tracker = UnlockHoldTracker(requiredDuration: 5)
+
+    tracker.begin(at: 10)
+    let snapshot = tracker.snapshot(at: 12, isInsideTarget: true)
+
+    try expectEqual(
+        snapshot.progress,
+        0.4,
+        accuracy: 0.0001,
+        "progress should reflect elapsed hold duration"
+    )
+    try expect(!snapshot.isComplete, "snapshot should not complete before required duration")
+}
+
+func testCancelResetsProgress() throws {
+    var tracker = UnlockHoldTracker(requiredDuration: 5)
+
+    tracker.begin(at: 10)
+    tracker.cancel()
+    let snapshot = tracker.snapshot(at: 12, isInsideTarget: true)
+
+    try expectEqual(snapshot.progress, 0, accuracy: 0.0001, "cancel should reset progress")
+    try expect(!snapshot.isComplete, "cancelled hold should not complete")
+}
+
+func testUpdateOutsideTargetResetsHold() throws {
+    var tracker = UnlockHoldTracker(requiredDuration: 5)
+
+    tracker.begin(at: 10)
+    _ = tracker.update(at: 12, isInsideTarget: false)
+    let snapshot = tracker.snapshot(at: 14, isInsideTarget: true)
+
+    try expectEqual(
+        snapshot.progress,
+        0,
+        accuracy: 0.0001,
+        "leaving the target while pressed should reset progress"
+    )
+    try expect(!snapshot.isComplete, "leaving the target should not complete")
+}
+
+func testProgressCapsAtOneAndCompletes() throws {
+    var tracker = UnlockHoldTracker(requiredDuration: 5)
+
+    tracker.begin(at: 10)
+    let snapshot = tracker.snapshot(at: 20, isInsideTarget: true)
+
+    try expectEqual(snapshot.progress, 1, accuracy: 0.0001, "progress should cap at 1")
+    try expect(snapshot.isComplete, "hold should complete after required duration")
+}
+
+func testRequiredDurationCompletesExactlyAtThreshold() throws {
+    var tracker = UnlockHoldTracker(requiredDuration: 5)
+
+    tracker.begin(at: 10)
+    let snapshot = tracker.snapshot(at: 15, isInsideTarget: true)
+
+    try expectEqual(snapshot.progress, 1, accuracy: 0.0001, "progress should reach 1 at threshold")
+    try expect(snapshot.isComplete, "hold should complete at threshold")
+}
+
+let tests: [(String, () throws -> Void)] = [
+    ("testReportsFractionalProgressWhileHoldingInsideTarget", testReportsFractionalProgressWhileHoldingInsideTarget),
+    ("testCancelResetsProgress", testCancelResetsProgress),
+    ("testUpdateOutsideTargetResetsHold", testUpdateOutsideTargetResetsHold),
+    ("testProgressCapsAtOneAndCompletes", testProgressCapsAtOneAndCompletes),
+    ("testRequiredDurationCompletesExactlyAtThreshold", testRequiredDurationCompletesExactlyAtThreshold)
+]
+
+var failures: [String] = []
+
+for (name, test) in tests {
+    do {
+        try test()
+        print("PASS \(name)")
+    } catch {
+        failures.append("FAIL \(name): \(error)")
+    }
+}
+
+if failures.isEmpty {
+    print("All \(tests.count) core harness tests passed")
+} else {
+    failures.forEach { print($0) }
+    exit(1)
+}

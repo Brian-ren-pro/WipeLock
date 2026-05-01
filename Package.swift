@@ -15,6 +15,10 @@ let package = Package(
         .executable(
             name: "CleanScreenPrototype",
             targets: ["CleanScreenPrototype"]
+        ),
+        .executable(
+            name: "CleanScreenCoreHarness",
+            targets: ["CleanScreenCoreHarness"]
         )
     ],
     targets: [
@@ -25,8 +29,8 @@ let package = Package(
             name: "CleanScreenPrototype",
             dependencies: ["CleanScreenCore"]
         ),
-        .testTarget(
-            name: "CleanScreenCoreTests",
+        .executableTarget(
+            name: "CleanScreenCoreHarness",
             dependencies: ["CleanScreenCore"]
         )
     ]

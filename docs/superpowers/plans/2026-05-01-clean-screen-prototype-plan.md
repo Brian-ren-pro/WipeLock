@@ -6,17 +6,16 @@
 
 **Architecture:** Use a Swift Package with a small testable core module and an AppKit executable target. Keep timing and input policy logic pure and covered by Swift tests; keep macOS UI and event-tap code in thin adapters around that core.
 
-**Tech Stack:** Swift 6.3, Swift Package Manager, XCTest, AppKit, CoreGraphics Quartz event taps.
+**Tech Stack:** Swift 6.3, Swift Package Manager, a plain Swift executable test harness, AppKit, CoreGraphics Quartz event taps.
 
 ---
 
 ## File Structure
 
-- Create `Package.swift`: SwiftPM package definition with `CleanScreenCore`, `CleanScreenPrototype`, and `CleanScreenCoreTests`.
+- Create `Package.swift`: SwiftPM package definition with `CleanScreenCore`, `CleanScreenPrototype`, and `CleanScreenCoreHarness`.
 - Create `Sources/CleanScreenCore/UnlockHoldTracker.swift`: pure state machine for five-second hold progress, cancellation, and completion.
 - Create `Sources/CleanScreenCore/KeyboardEventPolicy.swift`: pure classifier for whether an event category should be suppressed in cleaning mode.
-- Create `Tests/CleanScreenCoreTests/UnlockHoldTrackerTests.swift`: TDD coverage for progress, cancellation, moving outside the ring, and completion.
-- Create `Tests/CleanScreenCoreTests/KeyboardEventPolicyTests.swift`: TDD coverage for keyboard suppression versus pointer allowance.
+- Create `Sources/CleanScreenCoreHarness/main.swift`: executable test harness covering hold progress, cancellation, completion, and keyboard event policy.
 - Create `Sources/CleanScreenPrototype/AppDelegate.swift`: starts the prototype app, checks permissions, starts cleaning mode, and owns lifecycle.
 - Create `Sources/CleanScreenPrototype/CleaningModeController.swift`: coordinates overlay and keyboard interceptor start/stop.
 - Create `Sources/CleanScreenPrototype/OverlayWindowController.swift`: owns the full-screen black window.
@@ -39,7 +38,7 @@ Create a Swift package with a library target and executable target, but no featu
 
 Run: `swift package describe`
 
-Expected: package lists `CleanScreenCore`, `CleanScreenPrototype`, and `CleanScreenCoreTests`.
+Expected: package lists `CleanScreenCore`, `CleanScreenPrototype`, and `CleanScreenCoreHarness`.
 
 - [ ] **Step 3: Commit**
 
@@ -53,7 +52,7 @@ git commit -m "chore: add Swift package skeleton"
 ## Task 2: Hold-To-Unlock Core
 
 **Files:**
-- Create: `Tests/CleanScreenCoreTests/UnlockHoldTrackerTests.swift`
+- Modify: `Sources/CleanScreenCoreHarness/main.swift`
 - Create: `Sources/CleanScreenCore/UnlockHoldTracker.swift`
 
 - [ ] **Step 1: Write failing progress test**
@@ -62,7 +61,7 @@ Test that a tracker with a five-second duration reports `0.4` progress two secon
 
 - [ ] **Step 2: Run test and verify RED**
 
-Run: `swift test --filter UnlockHoldTrackerTests`
+Run: `swift run CleanScreenCoreHarness`
 
 Expected: FAIL because `UnlockHoldTracker` does not exist.
 
@@ -72,7 +71,7 @@ Add `UnlockHoldTracker` with `begin(at:)`, `update(at:isInsideTarget:)`, `cancel
 
 - [ ] **Step 4: Run test and verify GREEN**
 
-Run: `swift test --filter UnlockHoldTrackerTests`
+Run: `swift run CleanScreenCoreHarness`
 
 Expected: PASS.
 
@@ -82,7 +81,7 @@ Cover early release reset, pointer leaving target reset, progress capped at `1.0
 
 - [ ] **Step 6: Run tests and verify RED**
 
-Run: `swift test --filter UnlockHoldTrackerTests`
+Run: `swift run CleanScreenCoreHarness`
 
 Expected: FAIL for newly missing behavior.
 
@@ -92,7 +91,7 @@ Update the tracker without adding UI-specific code.
 
 - [ ] **Step 8: Run tests and verify GREEN**
 
-Run: `swift test --filter UnlockHoldTrackerTests`
+Run: `swift run CleanScreenCoreHarness`
 
 Expected: PASS.
 
@@ -101,14 +100,14 @@ Expected: PASS.
 Run:
 
 ```bash
-git add Sources/CleanScreenCore/UnlockHoldTracker.swift Tests/CleanScreenCoreTests/UnlockHoldTrackerTests.swift
+git add Package.swift Sources/CleanScreenCore/UnlockHoldTracker.swift Sources/CleanScreenCoreHarness/main.swift
 git commit -m "feat: add hold-to-unlock tracker"
 ```
 
 ## Task 3: Keyboard Event Policy Core
 
 **Files:**
-- Create: `Tests/CleanScreenCoreTests/KeyboardEventPolicyTests.swift`
+- Modify: `Sources/CleanScreenCoreHarness/main.swift`
 - Create: `Sources/CleanScreenCore/KeyboardEventPolicy.swift`
 
 - [ ] **Step 1: Write failing policy tests**
@@ -117,7 +116,7 @@ Test that keyboard categories are suppressed and pointer categories are allowed.
 
 - [ ] **Step 2: Run test and verify RED**
 
-Run: `swift test --filter KeyboardEventPolicyTests`
+Run: `swift run CleanScreenCoreHarness`
 
 Expected: FAIL because `KeyboardEventPolicy` does not exist.
 
@@ -127,7 +126,7 @@ Add a small enum for `cleaningInputEventCategory` and a policy method that retur
 
 - [ ] **Step 4: Run tests and verify GREEN**
 
-Run: `swift test --filter KeyboardEventPolicyTests`
+Run: `swift run CleanScreenCoreHarness`
 
 Expected: PASS.
 
@@ -136,7 +135,7 @@ Expected: PASS.
 Run:
 
 ```bash
-git add Sources/CleanScreenCore/KeyboardEventPolicy.swift Tests/CleanScreenCoreTests/KeyboardEventPolicyTests.swift
+git add Sources/CleanScreenCore/KeyboardEventPolicy.swift Sources/CleanScreenCoreHarness/main.swift
 git commit -m "feat: add keyboard event policy"
 ```
 
@@ -197,7 +196,7 @@ Use a conservative timeout, such as 120 seconds, so development builds cannot tr
 
 - [ ] **Step 4: Run tests and build**
 
-Run: `swift test && swift build`
+Run: `swift run CleanScreenCoreHarness && swift build`
 
 Expected: PASS.
 
@@ -221,7 +220,7 @@ Document `swift run CleanScreenPrototype`, Accessibility permission setup, five-
 
 - [ ] **Step 2: Run automated verification**
 
-Run: `swift test && swift build`
+Run: `swift run CleanScreenCoreHarness && swift build`
 
 Expected: PASS.
 
