@@ -75,14 +75,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func showPermissionAlert() {
         let alert = NSAlert()
-        alert.messageText = "Accessibility Permission Required"
+        alert.messageText = "需要辅助功能权限"
         alert.informativeText = """
-        WipeLock needs Accessibility access to block keyboard input during cleaning mode.
+        WipeLock 需要辅助功能权限，才能在清洁模式中拦截键盘输入。
 
-        Open System Settings > Privacy & Security > Accessibility, allow WipeLock, then choose Start Cleaning again.
+        请在“系统设置 > 隐私与安全性 > 辅助功能”中允许 WipeLock，然后重新开始清洁。
         """
-        alert.addButton(withTitle: "Open Settings")
-        alert.addButton(withTitle: "Not Now")
+        alert.addButton(withTitle: "打开设置")
+        alert.addButton(withTitle: "稍后")
 
         if alert.runModal() == .alertFirstButtonReturn {
             Self.openAccessibilitySettings()
@@ -91,7 +91,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func showStartupFailureAlert(_ error: Error) {
         let alert = NSAlert(error: error)
-        alert.messageText = "Could Not Start Cleaning Mode"
+        alert.messageText = "无法启动清洁模式"
         alert.runModal()
     }
 

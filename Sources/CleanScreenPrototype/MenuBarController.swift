@@ -47,7 +47,7 @@ final class MenuBarController: NSObject {
     private func configureMenu() {
         let menu = NSMenu()
 
-        showWindowItem.title = "Open WipeLock"
+        showWindowItem.title = "打开 WipeLock"
         showWindowItem.target = self
         showWindowItem.action = #selector(showWindow)
         menu.addItem(showWindowItem)
@@ -60,12 +60,12 @@ final class MenuBarController: NSObject {
 
         menu.addItem(.separator())
 
-        aboutItem.title = "About WipeLock"
+        aboutItem.title = "关于 WipeLock"
         aboutItem.target = self
         aboutItem.action = #selector(showAbout)
         menu.addItem(aboutItem)
 
-        quitItem.title = "Quit"
+        quitItem.title = "退出"
         quitItem.target = self
         quitItem.action = #selector(quit)
         quitItem.keyEquivalent = "q"
@@ -85,8 +85,8 @@ final class MenuBarController: NSObject {
     @objc private func showAbout() {
         let alert = NSAlert()
         alert.messageText = "WipeLock"
-        alert.informativeText = "Black-screen cleaning mode with keyboard lock and five-second ring unlock."
-        alert.addButton(withTitle: "OK")
+        alert.informativeText = "用于清洁 Mac 屏幕和键盘的极简锁定工具。"
+        alert.addButton(withTitle: "好")
         alert.runModal()
     }
 
