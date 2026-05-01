@@ -23,6 +23,7 @@ enum KeyboardInterceptorError: Error, LocalizedError {
 final class KeyboardInterceptor {
     private var eventTap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
+    private var suppressedEventCount = 0
 
     deinit {
         stop()
@@ -70,9 +71,15 @@ final class KeyboardInterceptor {
 
         CFRunLoopAddSource(CFRunLoopGetMain(), runLoopSource, .commonModes)
         CGEvent.tapEnable(tap: eventTap, enable: true)
+        suppressedEventCount = 0
+        print("CleanScreenPrototype: keyboard interceptor started")
     }
 
     func stop() {
+        if eventTap != nil {
+            print("CleanScreenPrototype: keyboard interceptor stopped; suppressed keyboard events: \(suppressedEventCount)")
+        }
+
         if let runLoopSource {
             CFRunLoopRemoveSource(CFRunLoopGetMain(), runLoopSource, .commonModes)
         }
@@ -91,6 +98,7 @@ final class KeyboardInterceptor {
         }
 
         if KeyboardEventPolicy.shouldSuppress(category) {
+            suppressedEventCount += 1
             return nil
         }
 
