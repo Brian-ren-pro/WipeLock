@@ -86,12 +86,48 @@ func testRequiredDurationCompletesExactlyAtThreshold() throws {
     try expect(snapshot.isComplete, "hold should complete at threshold")
 }
 
+func testKeyboardCategoriesAreSuppressedDuringCleaning() throws {
+    try expect(
+        KeyboardEventPolicy.shouldSuppress(.keyDown),
+        "key down events should be suppressed"
+    )
+    try expect(
+        KeyboardEventPolicy.shouldSuppress(.keyUp),
+        "key up events should be suppressed"
+    )
+    try expect(
+        KeyboardEventPolicy.shouldSuppress(.flagsChanged),
+        "modifier flag changes should be suppressed"
+    )
+    try expect(
+        KeyboardEventPolicy.shouldSuppress(.systemDefinedKeyboard),
+        "system-defined keyboard events should be suppressed"
+    )
+}
+
+func testPointerCategoriesAreAllowedDuringCleaning() throws {
+    try expect(
+        !KeyboardEventPolicy.shouldSuppress(.leftMouseDown),
+        "pointer down events should stay available for ring unlock"
+    )
+    try expect(
+        !KeyboardEventPolicy.shouldSuppress(.mouseMoved),
+        "pointer move events should stay available for targeting the ring"
+    )
+    try expect(
+        !KeyboardEventPolicy.shouldSuppress(.scrollWheel),
+        "non-keyboard events should not be suppressed by keyboard policy"
+    )
+}
+
 let tests: [(String, () throws -> Void)] = [
     ("testReportsFractionalProgressWhileHoldingInsideTarget", testReportsFractionalProgressWhileHoldingInsideTarget),
     ("testCancelResetsProgress", testCancelResetsProgress),
     ("testUpdateOutsideTargetResetsHold", testUpdateOutsideTargetResetsHold),
     ("testProgressCapsAtOneAndCompletes", testProgressCapsAtOneAndCompletes),
-    ("testRequiredDurationCompletesExactlyAtThreshold", testRequiredDurationCompletesExactlyAtThreshold)
+    ("testRequiredDurationCompletesExactlyAtThreshold", testRequiredDurationCompletesExactlyAtThreshold),
+    ("testKeyboardCategoriesAreSuppressedDuringCleaning", testKeyboardCategoriesAreSuppressedDuringCleaning),
+    ("testPointerCategoriesAreAllowedDuringCleaning", testPointerCategoriesAreAllowedDuringCleaning)
 ]
 
 var failures: [String] = []
