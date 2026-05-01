@@ -1,13 +1,15 @@
-# CleanScreenPrototype
+# CleanScreen
 
-Native macOS prototype for a cleaning mode that turns the screen black, blocks keyboard input, and unlocks only after a five-second pointer hold on the centered ring.
+Native macOS menu bar prototype for a cleaning mode that turns the screen black, blocks keyboard input, and unlocks only after a five-second pointer hold on the centered ring.
 
 ## Current Stage
 
-This is stage A: a local runnable prototype. It is intentionally not packaged as a polished menu bar app yet.
+This is stage B in progress: the validated cleaning engine now runs from a menu bar app entry. It is still launched through Swift Package Manager, not packaged as a signed `.app` bundle yet.
 
 The prototype includes:
 
+- Menu bar status item labeled `Clean`.
+- Menu items for Start Cleaning, About, and Quit.
 - Full-screen black overlay on the main display.
 - Centered white circular unlock ring.
 - Five-second hold progress on the ring.
@@ -42,15 +44,28 @@ swift build
 
 Expected result: the package builds without warnings or errors.
 
-## Run Prototype
+## Run Menu Bar App
 
 ```bash
 swift run CleanScreenPrototype
 ```
 
-If Accessibility permission is missing, macOS should prompt for access and the prototype shows a permission alert instead of entering cleaning mode.
+The app stays in the menu bar as `Clean`. Open the menu and choose `Start Cleaning`.
 
-After granting permission in System Settings > Privacy & Security > Accessibility, run the command again. Cleaning mode opens a full-screen black overlay with a white ring in the center. Press and hold the ring for five seconds; the ring fills as progress, turns green, then exits.
+If Accessibility permission is missing, macOS should prompt for access and the app shows a permission alert instead of entering cleaning mode. After granting permission in System Settings > Privacy & Security > Accessibility, choose `Start Cleaning` again.
+
+Cleaning mode opens a full-screen black overlay with a white ring in the center. Press and hold the ring for five seconds; the ring fills as progress, turns green, then exits back to the menu bar app.
+
+## Keyboard Interception Diagnostics
+
+The prototype prints only aggregate diagnostics, never key contents:
+
+```text
+CleanScreenPrototype: keyboard interceptor started
+CleanScreenPrototype: keyboard interceptor stopped; suppressed keyboard events: N
+```
+
+If `N` is greater than zero after pressing keys during cleaning mode, keyboard events were intercepted.
 
 ## Safety
 
@@ -60,4 +75,4 @@ During normal use, do not depend on keyboard shortcuts to unlock. The intended u
 
 ## Next Stage
 
-Stage B should wrap this engine in a macOS menu bar app with a persistent status item, a first-run permissions screen, app icon, and app packaging.
+The next packaging step is to create a proper `.app` bundle with an app icon, bundle identifier, Info.plist metadata, and a friendlier first-run permission screen.
