@@ -59,7 +59,16 @@ scripts/build-dmg.sh
 CODESIGN_IDENTITY="Developer ID Application: Your Name" scripts/build-dmg.sh
 ```
 
-如果没有证书，脚本会使用本地 ad-hoc 签名。ad-hoc 签名适合本地测试，但每次重新构建都可能需要重新授予辅助功能权限。
+开发机可以先创建一个稳定的本地签名身份：
+
+```bash
+scripts/ensure-local-codesign-identity.sh
+scripts/build-dmg.sh
+```
+
+如果找到 `WipeLock Local Code Signing`，构建脚本会默认使用它。这样每次重新构建后签名身份保持稳定，辅助功能权限不会因为二进制 hash 改变而失效。
+
+如果没有任何证书，脚本会退回本地 ad-hoc 签名。ad-hoc 签名只适合临时测试，每次重新构建都可能需要重新授予辅助功能权限。
 
 ## 开发运行
 

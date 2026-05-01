@@ -6,6 +6,7 @@ APP_DIR="$ROOT_DIR/build/WipeLock.app"
 CONTENTS_DIR="$APP_DIR/Contents"
 MACOS_DIR="$CONTENTS_DIR/MacOS"
 RESOURCES_DIR="$CONTENTS_DIR/Resources"
+LOCAL_CODESIGN_IDENTITY="${WIPELOCK_LOCAL_CODESIGN_IDENTITY:-WipeLock Local Code Signing}"
 
 cd "$ROOT_DIR"
 swift build
@@ -48,7 +49,17 @@ cat > "$CONTENTS_DIR/Info.plist" <<'PLIST'
 </plist>
 PLIST
 
-codesign --force --sign "${CODESIGN_IDENTITY:--}" "$APP_DIR"
+SIGN_IDENTITY="${CODESIGN_IDENTITY:-}"
+if [[ -z "$SIGN_IDENTITY" ]]; then
+    if security find-identity -v -p codesigning | grep -F "\"$LOCAL_CODESIGN_IDENTITY\"" >/dev/null; then
+        SIGN_IDENTITY="$LOCAL_CODESIGN_IDENTITY"
+    else
+        SIGN_IDENTITY="-"
+    fi
+fi
+
+codesign --force --sign "$SIGN_IDENTITY" "$APP_DIR"
 codesign --verify --deep --strict "$APP_DIR"
 
 echo "Built $APP_DIR"
+echo "Signed with: $SIGN_IDENTITY"
