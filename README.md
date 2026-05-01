@@ -69,7 +69,7 @@ swift run WipeLockPrototype
 
 App 会打开 WipeLock 主窗口，并保留菜单栏快捷入口。点击中心圆环进入清洁模式。
 
-如果缺少辅助功能权限，WipeLock 只显示自己的中文提示，不再触发重复的 macOS 原生授权提醒。授权后回到 WipeLock，界面会刷新权限状态；如果仍未刷新，可以退出并重新打开 App。
+如果缺少辅助功能权限，WipeLock 只显示自己的中文提示，不再触发重复的 macOS 原生授权提醒。授权后回到 WipeLock，界面会自动刷新权限状态；如果 macOS 仍没有把新权限返回给当前进程，WipeLock 会自动重启一次来读取新授权。
 
 如果反复构建开发版本后系统设置里显示已授权、App 内仍显示未授权，请在辅助功能列表中移除旧的 WipeLock 条目，再重新添加最新构建的 `WipeLock.app`。
 

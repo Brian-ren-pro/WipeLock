@@ -161,6 +161,62 @@ func testMenuStateShowsPermissionNeededWhenUntrusted() throws {
     try expect(state.startCleaningItem.isEnabled, "permission item should remain clickable")
 }
 
+func testPermissionRecoveryDoesNothingBeforeOpeningSettings() throws {
+    let recovery = AccessibilityPermissionRecovery(relaunchAttemptThreshold: 3)
+
+    try expect(
+        recovery.nextAction(
+            didOpenSettings: false,
+            isTrusted: false,
+            refreshAttempts: 0,
+            canRelaunch: true
+        ) == .finish,
+        "permission recovery should stay idle before the user opens System Settings"
+    )
+}
+
+func testPermissionRecoveryFinishesWhenPermissionBecomesTrusted() throws {
+    let recovery = AccessibilityPermissionRecovery(relaunchAttemptThreshold: 3)
+
+    try expect(
+        recovery.nextAction(
+            didOpenSettings: true,
+            isTrusted: true,
+            refreshAttempts: 1,
+            canRelaunch: true
+        ) == .finish,
+        "permission recovery should finish once Accessibility is trusted"
+    )
+}
+
+func testPermissionRecoveryWaitsBeforeRelaunchThreshold() throws {
+    let recovery = AccessibilityPermissionRecovery(relaunchAttemptThreshold: 3)
+
+    try expect(
+        recovery.nextAction(
+            didOpenSettings: true,
+            isTrusted: false,
+            refreshAttempts: 2,
+            canRelaunch: true
+        ) == .waitForSystemUpdate,
+        "permission recovery should keep polling before the relaunch threshold"
+    )
+}
+
+func testPermissionRecoveryRelaunchesAfterThreshold() throws {
+    let recovery = AccessibilityPermissionRecovery(relaunchAttemptThreshold: 3)
+
+    try expect(
+        recovery.nextAction(
+            didOpenSettings: true,
+            isTrusted: false,
+            refreshAttempts: 3,
+            canRelaunch: true
+        ) == .relaunch,
+        "permission recovery should relaunch once macOS still reports untrusted after the threshold"
+    )
+}
+
 let tests: [(String, () throws -> Void)] = [
     ("testReportsFractionalProgressWhileHoldingInsideTarget", testReportsFractionalProgressWhileHoldingInsideTarget),
     ("testCancelResetsProgress", testCancelResetsProgress),
@@ -171,7 +227,11 @@ let tests: [(String, () throws -> Void)] = [
     ("testPointerCategoriesAreAllowedDuringCleaning", testPointerCategoriesAreAllowedDuringCleaning),
     ("testMenuStateShowsStartCleaningWhenIdleAndTrusted", testMenuStateShowsStartCleaningWhenIdleAndTrusted),
     ("testMenuStateDisablesStartCleaningWhileActive", testMenuStateDisablesStartCleaningWhileActive),
-    ("testMenuStateShowsPermissionNeededWhenUntrusted", testMenuStateShowsPermissionNeededWhenUntrusted)
+    ("testMenuStateShowsPermissionNeededWhenUntrusted", testMenuStateShowsPermissionNeededWhenUntrusted),
+    ("testPermissionRecoveryDoesNothingBeforeOpeningSettings", testPermissionRecoveryDoesNothingBeforeOpeningSettings),
+    ("testPermissionRecoveryFinishesWhenPermissionBecomesTrusted", testPermissionRecoveryFinishesWhenPermissionBecomesTrusted),
+    ("testPermissionRecoveryWaitsBeforeRelaunchThreshold", testPermissionRecoveryWaitsBeforeRelaunchThreshold),
+    ("testPermissionRecoveryRelaunchesAfterThreshold", testPermissionRecoveryRelaunchesAfterThreshold)
 ]
 
 var failures: [String] = []

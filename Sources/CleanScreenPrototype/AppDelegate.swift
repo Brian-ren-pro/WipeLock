@@ -1,10 +1,15 @@
 import AppKit
+import WipeLockCore
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var cleaningModeController: CleaningModeController?
     private var menuBarController: MenuBarController?
     private var mainWindowController: MainWindowController?
+    private let permissionRecovery = AccessibilityPermissionRecovery()
+    private var didOpenAccessibilitySettings = false
+    private var permissionRefreshAttempts = 0
+    private var permissionRefreshTimer: Timer?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
@@ -19,8 +24,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             onStartCleaning: { [weak self] in
                 self?.startCleaning()
             },
-            onGrantAccess: {
-                Self.openAccessibilitySettings()
+            onGrantAccess: { [weak self] in
+                self?.openAccessibilitySettingsFromUserAction()
             }
         )
         self.mainWindowController = mainWindowController
@@ -44,11 +49,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        stopPermissionRecoveryTimer()
         cleaningModeController?.stopCleaning()
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
         refreshSurfaces()
+
+        if didOpenAccessibilitySettings {
+            startPermissionRecoveryTimer()
+        }
     }
 
     private func startCleaning() {
@@ -90,7 +100,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         alert.addButton(withTitle: "稍后")
 
         if alert.runModal() == .alertFirstButtonReturn {
-            Self.openAccessibilitySettings()
+            openAccessibilitySettingsFromUserAction()
         }
     }
 
@@ -108,5 +118,76 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         NSWorkspace.shared.open(url)
+    }
+
+    private func openAccessibilitySettingsFromUserAction() {
+        didOpenAccessibilitySettings = true
+        permissionRefreshAttempts = 0
+        stopPermissionRecoveryTimer()
+        Self.openAccessibilitySettings()
+    }
+
+    private func startPermissionRecoveryTimer() {
+        guard permissionRefreshTimer == nil else {
+            return
+        }
+
+        let timer = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                self?.advancePermissionRecovery()
+            }
+        }
+        timer.tolerance = 0.15
+        permissionRefreshTimer = timer
+        RunLoop.main.add(timer, forMode: .common)
+        advancePermissionRecovery()
+    }
+
+    private func stopPermissionRecoveryTimer() {
+        permissionRefreshTimer?.invalidate()
+        permissionRefreshTimer = nil
+    }
+
+    private func advancePermissionRecovery() {
+        let isTrusted = KeyboardInterceptor.isAccessibilityTrusted(prompt: false)
+        refreshSurfaces()
+
+        let action = permissionRecovery.nextAction(
+            didOpenSettings: didOpenAccessibilitySettings,
+            isTrusted: isTrusted,
+            refreshAttempts: permissionRefreshAttempts,
+            canRelaunch: canRelaunchForPermissionRecovery
+        )
+
+        switch action {
+        case .waitForSystemUpdate:
+            permissionRefreshAttempts += 1
+        case .finish:
+            didOpenAccessibilitySettings = false
+            permissionRefreshAttempts = 0
+            stopPermissionRecoveryTimer()
+        case .relaunch:
+            didOpenAccessibilitySettings = false
+            permissionRefreshAttempts = 0
+            stopPermissionRecoveryTimer()
+            relaunchApp()
+        }
+    }
+
+    private var canRelaunchForPermissionRecovery: Bool {
+        Bundle.main.bundleURL.pathExtension == "app"
+    }
+
+    private func relaunchApp() {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/open")
+        process.arguments = ["-n", Bundle.main.bundleURL.path]
+
+        do {
+            try process.run()
+            NSApp.terminate(nil)
+        } catch {
+            refreshSurfaces()
+        }
     }
 }
